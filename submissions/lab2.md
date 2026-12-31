@@ -412,3 +412,5 @@ $ cat submissions/reset-demo.md
 important work
 more important work
 ```
+
+If git gc had run between my reset and my recovery, I would still have recovered my work, because my commits were only minutes old and git gc only prunes unreachable commits after a grace period (30 days by default). The work would only have been lost if the reflog had been expired and the objects pruned immediately, for example with git reflog expire --expire=now --all and git gc --prune=now, after which git reset --hard e9fb0dc would fail with "bad object".
