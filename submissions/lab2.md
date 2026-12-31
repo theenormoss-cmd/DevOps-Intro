@@ -371,3 +371,44 @@ The tools change every five years. The discipline doesn't. Welcome to DevOps.
 ````
 
 The idea is to observe that Git stores everything as three kinds of objects (commits, trees and blobs), each named by the hash of its content. NOTE: Two files of identical contents will share one blob hash.
+
+## Simulate Disaster + Recover
+
+```console
+$ git switch -c lab2-reset-demo
+Switched to a new branch 'lab2-reset-demo'
+$ echo "important work" > submissions/reset-demo.md
+$ git add submissions/reset-demo.md
+$ git commit -S -s -m "wip(lab2): start"
+[lab2-reset-demo b262f92] wip(lab2): start
+ 1 file changed, 1 insertion(+)
+ create mode 100644 submissions/reset-demo.md
+$ echo "more important work" >> submissions/reset-demo.md
+$ git commit -S -s -am "wip(lab2): more progress"
+[lab2-reset-demo e9fb0dc] wip(lab2): more progress
+ 1 file changed, 1 insertion(+)
+$ git --no-pager log --oneline -3
+e9fb0dc (HEAD -> lab2-reset-demo) wip(lab2): more progress
+b262f92 wip(lab2): start
+d3bd0cd (origin/feature/lab2, feature/lab2) docs(lab2): update .git exploration output and explanation
+
+$ git reset --hard HEAD~2
+HEAD is now at d3bd0cd docs(lab2): update .git exploration output and explanation
+$ ls submissions
+lab2.md
+$ git --no-pager log --oneline -3
+d3bd0cd (HEAD -> lab2-reset-demo, origin/feature/lab2, feature/lab2) docs(lab2): update .git exploration output and explanation
+e779fa6 docs(lab2): add git object chain
+ea37c0c docs(lab2): rerun .git exploration on feature/lab2 and explain
+
+$ git --no-pager reflog -10
+d3bd0cd HEAD@{0}: reset: moving to HEAD~2
+e9fb0dc HEAD@{1}: commit: wip(lab2): more progress
+b262f92 HEAD@{2}: commit: wip(lab2): start
+
+$ git reset --hard e9fb0dc
+HEAD is now at e9fb0dc wip(lab2): more progress
+$ cat submissions/reset-demo.md
+important work
+more important work
+```
