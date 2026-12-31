@@ -40,7 +40,7 @@ $ find .git/objects -type f | wc -l
 65
 ```
 
-.git is where Git keeps the whole repository. HEAD contains ref: refs/heads/feature/lab2, so it points to the branch I'm on, and refs/heads/ holds one file per branch (main and the feature folder). objects/ has two-character folders named after the first characters of each object's hash, and I have 62 loose objects, each storing a commit, tree or blob. config holds repo settings such as the remote URL, and logs records how branch pointers moved.
+.git is where Git keeps the whole repository. HEAD contains ref: refs/heads/feature/lab2, so it points to the branch I'm on, and refs/heads/ holds one file per branch (main and the feature folder). objects/ has two-character folders named after the first characters of each object's hash, and I have 65 loose objects, each storing a commit, tree or blob. config holds repo settings such as the remote URL, and logs records how branch pointers moved.
 
 ## Git object chain
 
