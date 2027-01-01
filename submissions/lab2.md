@@ -414,3 +414,97 @@ more important work
 ```
 
 If git gc had run between my reset and my recovery, I would still have recovered my work, because my commits were only minutes old and git gc only prunes unreachable commits after a grace period (30 days by default). The work would only have been lost if the reflog had been expired and the objects pruned immediately, for example with git reflog expire --expire=now --all and git gc --prune=now, after which git reset --hard e9fb0dc would fail with "bad object".
+
+## Signed release tag
+
+```console
+$ git tag -v "v0.1.0-lab2-${USER}"
+object b79ae9871539dcf7e9f48dd18a6075df155bfe03
+type commit
+tag v0.1.0-lab2-enormoss_cloud
+tagger theenormoss-cmd <theenormoss@gmail.com> 1798822100 +0000
+
+Lab 2 milestone — version control deep dive
+Good "git" signature for theenormoss@gmail.com with ED25519 key SHA256:cpVPeNnmEw1UMiTCaFpwoObEI9z02+QPhZkZ0XF/mQQ
+$ git ls-remote --tags origin
+d24c3ad6d540da3b18852312b53f959929d3e1f7        refs/tags/v0.1.0-lab2-enormoss_cloud
+b79ae9871539dcf7e9f48dd18a6075df155bfe03        refs/tags/v0.1.0-lab2-enormoss_cloud^{}
+```
+
+## Rebase onto updated main
+
+```console
+$ git switch main
+Already on 'main'
+Your branch is up to date with 'origin/main'.
+$ git commit -S -s --allow-empty -m "docs: upstream moved while you worked"
+[main 6349ebf] docs: upstream moved while you worked
+$ git push origin main
+Enumerating objects: 1, done.
+Counting objects: 100% (1/1), done.
+Writing objects: 100% (1/1), 449 bytes | 449.00 KiB/s, done.
+Total 1 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Bypassed rule violations for refs/heads/main:
+remote: 
+remote: - Changes must be made through a pull request.
+remote: 
+To https://github.com/theenormoss-cmd/DevOps-Intro.git
+   b79ae98..6349ebf  main -> main
+
+$ git switch feature/lab2
+Switched to branch 'feature/lab2'
+Your branch is up to date with 'origin/feature/lab2'.
+```
+
+### Before the rebase
+
+```console
+$ git --no-pager log --oneline --graph -8
+* d77edca (HEAD -> feature/lab2, origin/feature/lab2) docs(lab2): add reset --hard recovery exercise
+* 4b5e7fa docs(lab2): add reset --hard recovery exercise
+* d3bd0cd docs(lab2): update .git exploration output and explanation
+* e779fa6 docs(lab2): add git object chain
+* ea37c0c docs(lab2): rerun .git exploration on feature/lab2 and explain
+* 1dc9825 docs(lab2): add .git directory exploration
+* b79ae98 (tag: v0.1.0-lab2-enormoss_cloud) docs: add PR template
+* bad2887 (upstream/main, upstream/HEAD) docs(lab10): add GitHub Codespaces as Task 2 fallback for Render
+```
+
+### Rebase
+
+```console
+$ git fetch origin
+$ git rebase origin/main
+Successfully rebased and updated refs/heads/feature/lab2.
+```
+
+### After the rebase
+
+```console
+$ git --no-pager log --oneline --graph -8
+* 14e48a3 (HEAD -> feature/lab2) docs(lab2): add reset --hard recovery exercise
+* e72278f docs(lab2): add reset --hard recovery exercise
+* 6f75ce4 docs(lab2): update .git exploration output and explanation
+* c5ce6c8 docs(lab2): add git object chain
+* f9d2267 docs(lab2): rerun .git exploration on feature/lab2 and explain
+* a6c961d docs(lab2): add .git directory exploration
+* 6349ebf (origin/main, origin/HEAD, main) docs: upstream moved while you worked
+* b79ae98 (tag: v0.1.0-lab2-enormoss_cloud) docs: add PR template
+```
+
+### Force push
+
+```console
+$ git push --force-with-lease origin feature/lab2
+Enumerating objects: 25, done.
+Counting objects: 100% (25/25), done.
+Delta compression using up to 4 threads
+Compressing objects: 100% (18/18), done.
+Writing objects: 100% (24/24), 9.87 KiB | 918.00 KiB/s, done.
+Total 24 (delta 16), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (16/16), completed with 1 local object.
+To https://github.com/theenormoss-cmd/DevOps-Intro.git
+ + d77edca...14e48a3 feature/lab2 -> feature/lab2 (forced update)
+```
+
+I would rebase a feature branch that only I am using, to replay my commits on top of the latest main. This keeps the history linear and readable, and it's what my repo's linear-history rule requires. Rebase rewrites commits and changes their hashes, as it did for my Lab 2 commits, so I would never rebase a branch that others have already pulled. In that case, or when I want to preserve the exact history of how parallel work came together, I would merge instead. A merge commit is safe for shared branches because it doesn't change existing commits.
